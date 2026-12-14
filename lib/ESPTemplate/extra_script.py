@@ -271,6 +271,8 @@ if rel_template_dir:
 
             generated_names.add(macro_name)
 
+            out_file.write(f"// Template: {file.name}\n")
+
             # Generate HTML in PROGMEM
             out_file.write(
                 f"static const char {macro_name}[] PROGMEM = "
