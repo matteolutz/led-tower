@@ -2,7 +2,7 @@
 
 namespace esptemplate
 {
-    void ESPTemplate::render(Print &writer, const char *templat, const TemplateToken *tokens, size_t tokenCount, const TemplateValue *values, size_t valueCount)
+    void render(Print &writer, const char *templat, const TemplateToken *tokens, size_t tokenCount, const TemplateValue *values, size_t valueCount)
     {
         // buffer for outputting literals, so we
         // don't have to call `.write` for every single character.
@@ -32,7 +32,7 @@ namespace esptemplate
             case TokenType::Placeholder:
                 if (token.placeholderIdx < valueCount)
                 {
-                    ESPTemplate::renderTokenValue(writer, values[token.placeholderIdx]);
+                    renderTokenValue(writer, values[token.placeholderIdx]);
                 }
                 break;
             }
@@ -41,7 +41,7 @@ namespace esptemplate
         writer.flush();
     }
 
-    void ESPTemplate::renderTokenValue(Print &writer, const TemplateValue &value)
+    void renderTokenValue(Print &writer, const TemplateValue &value)
     {
         switch (value.type)
         {

@@ -147,7 +147,7 @@ void renderValue(Print& writer)
     esptemplate::TemplateValue::string("Hanna")
   };
 
-  esptemplate::ESPTemplate::render(
+  esptemplate::render(
     writer,
     html,
     tokens,

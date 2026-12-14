@@ -183,7 +183,7 @@ def generate_render_function(macro_name, tokens, placeholders):
     token_count = len(tokens)
 
     code += f"""
-  esptemplate::ESPTemplate::render(
+  esptemplate::render(
     writer,
     {macro_name},
     {macro_name}_TOKENS,

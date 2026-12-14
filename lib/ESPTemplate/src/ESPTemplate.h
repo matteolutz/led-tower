@@ -86,12 +86,6 @@ namespace esptemplate
         }
     };
 
-    class ESPTemplate
-    {
-    public:
-        static void render(Print &writer, const char *templat, const TemplateToken *tokens, size_t tokenCount, const TemplateValue *values, size_t valueCount);
-
-    private:
-        static void renderTokenValue(Print &writer, const TemplateValue &value);
-    };
+    void render(Print &writer, const char *templat, const TemplateToken *tokens, size_t tokenCount, const TemplateValue *values, size_t valueCount);
+    void renderTokenValue(Print &writer, const TemplateValue &value);
 }
