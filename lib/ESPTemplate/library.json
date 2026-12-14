@@ -1,0 +1,7 @@
+{
+    "name": "ESPWeb",
+    "version": "0.1.0",
+    "build": {
+        "extraScript": "extra_script.py"
+    }
+}
