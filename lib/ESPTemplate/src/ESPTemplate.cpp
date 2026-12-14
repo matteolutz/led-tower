@@ -2,48 +2,11 @@
 
 namespace esptemplate
 {
-    // void render(Print &writer, const char *templat, String (*resolver)(String placeholder))
-    // {
-    //     const char *placeholder_start = nullptr;
-
-    //     while (pgm_read_byte(templat))
-    //     {
-    //         if (pgm_read_byte(templat) == '{' && pgm_read_byte(templat + 1) == '{')
-    //         {
-    //             templat += 2;
-    //             placeholder_start = templat;
-    //             continue;
-    //         }
-
-    //         if (placeholder_start && pgm_read_byte(templat) == '}' && pgm_read_byte(templat + 1) == '}')
-    //         {
-    //             char placeholder[templat - placeholder_start + 1];
-    //             strncpy_P(placeholder, placeholder_start, templat - placeholder_start);
-    //             placeholder[templat - placeholder_start] = '\0';
-    //             String placeholderStr(placeholder);
-
-    //             String replacement = resolver(placeholder);
-
-    //             writer.print(replacement);
-    //             placeholder_start = nullptr;
-    //             templat += 2;
-    //             continue;
-    //         }
-
-    //         if (!placeholder_start)
-    //         {
-    //             writer.write(pgm_read_byte(templat));
-    //         }
-
-    //         ++templat;
-    //     }
-
-    //     writer.flush();
-    // }
-
-    void ESPTemplate::render(Print &writer, const char *templat, TemplateToken *tokens, size_t tokenCount, TemplateValue *values, size_t valueCount)
+    void ESPTemplate::render(Print &writer, const char *templat, const TemplateToken *tokens, size_t tokenCount, const TemplateValue *values, size_t valueCount)
     {
-        char buffer[64]; // buffer for outputting literals
+        // buffer for outputting literals, so we
+        // don't have to call `.write` for every single character.
+        char buffer[64];
 
         for (size_t i = 0; i < tokenCount; ++i)
         {
@@ -53,6 +16,7 @@ namespace esptemplate
             switch (token.type)
             {
             case TokenType::Literal:
+            {
                 size_t offset = token.literal.offset;
                 size_t remaining = token.literal.length;
                 while (remaining > 0)
@@ -64,6 +28,7 @@ namespace esptemplate
                     remaining -= chunkSize;
                 }
                 break;
+            }
             case TokenType::Placeholder:
                 if (token.placeholderIdx < valueCount)
                 {
@@ -85,6 +50,9 @@ namespace esptemplate
             break;
         case TemplateValue::Type::Integer:
             writer.print(value.intValue);
+            break;
+        case TemplateValue::Type::UnsignedInteger:
+            writer.print(value.uintValue);
             break;
         case TemplateValue::Type::Float:
             writer.print(value.floatValue);

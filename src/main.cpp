@@ -3,15 +3,6 @@
 #include <ESPTemplate.h>
 #include "html_templates.h"
 
-String replaceIndex(String placeholder)
-{
-  if (placeholder == "BODY")
-  {
-    return "Hello, World!";
-  }
-  return "";
-}
-
 void setup()
 {
   Serial.begin(115200);
@@ -22,7 +13,7 @@ void setup()
 
   Serial.println("hello");
 
-  esptemplate::render(Serial, INDEX_HTML, replaceIndex);
+  render_INDEX_HTML(Serial, "Hello, World!", 42);
 }
 
 void loop()
