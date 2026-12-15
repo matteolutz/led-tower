@@ -8,14 +8,14 @@
 #include <ESPTemplate.h>
 
 // Template: index.html
-static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title></title><body>Message = , Count = , Message (but a second time) = )esptemplate";
+static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>This is the title</title><style>*{box-sizing:border-box;margin:0;padding:0}body{justify-content:center;align-items:center;width:100vw;height:100dvh;font-family:sans-serif;display:flex}</style><body>Message = , Count = , Message (but a second time) = )esptemplate";
 
 static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 147}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 331}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {147, 10}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {331, 10}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {157, 32}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {341, 32}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
 };
 

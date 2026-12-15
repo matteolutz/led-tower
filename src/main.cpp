@@ -1,7 +1,16 @@
 #include <Arduino.h>
 
+#if defined(ESP8266)
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
+
+using WebServer = ESP8266WebServer;
+
+#elif defined(ESP32)
+#include <WiFi.h>
+#include <WebServer.h>
+#endif
+
 #include <DNSServer.h>
 
 #include "html_templates.h"
@@ -9,14 +18,15 @@
 #include "config.h"
 
 DNSServer dns;
-ESP8266WebServer server(HTTP_PORT);
+WebServer server(HTTP_PORT);
 
 IPAddress apIp(192, 168, 4, 1);
 IPAddress netmask(255, 255, 255, 0);
 
 void handleRoot()
 {
-  auto stream = esptemplate::HttpStream(server.client());
+  auto client = server.client();
+  auto stream = esptemplate::HttpStream(client);
   render_INDEX_HTML(stream, "Hello World!", 42);
 }
 

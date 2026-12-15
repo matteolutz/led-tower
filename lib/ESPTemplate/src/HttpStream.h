@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-#if defined(ESP8266)
+#if defined(ESP8266) || defined(ESP32)
 #include <Client.h>
 #endif
 
@@ -17,7 +17,7 @@ namespace esptemplate
             sendHeaders();
         }
 
-#if defined(ESP8266)
+#if defined(ESP8266) || defined(ESP32)
         HttpStream(Client &client, int statusCode = 200, const char *contentType = "text/html")
             : HttpStream(client, [](Stream &client)
                          { reinterpret_cast<Client &>(client).stop(); }, statusCode, contentType)
