@@ -1,6 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
+#include "HttpStream.h"
+
 namespace esptemplate
 {
     enum class TokenType : uint8_t
