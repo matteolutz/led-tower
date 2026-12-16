@@ -117,16 +117,37 @@ Argument names are normalized to lowercase C++ parameters. For example:
 {{BOOL:ACTIVE}}  ->  bool active
 ```
 
-## Output destination
+## Output destinations
 
-Generated render functions accept any Arduino `Print` implementation, including `Serial`, `Serial1`, `String`, `EthernetClient`, or `WiFiClient`.
+Generated render functions accept any Arduino `Print` implementation, including `Serial`, `String`, `EthernetClient`, and `WiFiClient`:
 
 ```cpp
 String output;
 render_INDEX_HTML(output, "Hanna", 42);
 ```
 
-Rendering writes output incrementally and flushes the `Print` writer afterward.
+Rendering writes output incrementally and calls `flush()` on the writer afterward.
+
+### Stream an HTTP response
+
+`HttpStream` adapts a connected Arduino client to `Print`, so a generated template can be streamed directly as an HTTP response without first assembling it in a `String`. It is available through `ESPTemplate.h`.
+
+```cpp
+void handleRoot()
+{
+  auto client = server.client();
+  auto stream = esptemplate::HttpStream(client);
+  render_INDEX_HTML(stream, "Hanna", 42);
+}
+```
+
+Constructing `HttpStream` immediately writes an HTTP/1.1 status line and headers. By default, it responds with status `200` and content type `text/html`. You can supply a different status code and content type:
+
+```cpp
+esptemplate::HttpStream response(client, 404, "text/plain");
+```
+
+The stream sends a `Connection: close` header. Keep the client alive for the lifetime of the `HttpStream`: when the stream goes out of scope, its destructor flushes and stops the client. This makes a local stream in the request handler a convenient way to send the response and close the connection after rendering.
 
 ## Direct runtime API
 
