@@ -14,6 +14,11 @@ void loadDefaultConfig(Config &config)
     config.color = 0xFF0000;  // Default color (red)
     config.speed = 10;        // Default speed
     config.pixelOffset = -20; // Default offset
+
+    config.bump1X = 0.15f;
+    config.bump1Height = 1.0f;
+    config.bump2X = 0.45f;
+    config.bump2Height = 0.2f;
 }
 
 void loadConfig(Config &config)

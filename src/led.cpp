@@ -35,7 +35,7 @@ static float pulse(float x)
 {
     x = fmod(x, 1.0f);
 
-    float p = bump(x, 0.15, 0.06) + 0.2 * bump(x, 0.45, 0.10);
+    float p = cfg.bump1Height * bump(x, cfg.bump1X, 0.06) + cfg.bump2Height * bump(x, cfg.bump2X, 0.10);
     return min(p, 1.0f);
 }
 

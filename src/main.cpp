@@ -58,6 +58,34 @@ void handleRootPost()
     storeConfig(cfg);
   }
 
+  if (server.hasArg("bump1X"))
+  {
+    String bump1XStr = server.arg("bump1X");
+    cfg.bump1X = constrain(bump1XStr.toFloat(), 0.0f, 1.0f);
+    storeConfig(cfg);
+  }
+
+  if (server.hasArg("bump1Height"))
+  {
+    String bump1HeightStr = server.arg("bump1Height");
+    cfg.bump1Height = constrain(bump1HeightStr.toFloat(), 0.0f, 1.0f);
+    storeConfig(cfg);
+  }
+
+  if (server.hasArg("bump2X"))
+  {
+    String bump2XStr = server.arg("bump2X");
+    cfg.bump2X = constrain(bump2XStr.toFloat(), 0.0f, 1.0f);
+    storeConfig(cfg);
+  }
+
+  if (server.hasArg("bump2Height"))
+  {
+    String bump2HeightStr = server.arg("bump2Height");
+    cfg.bump2Height = constrain(bump2HeightStr.toFloat(), 0.0f, 1.0f);
+    storeConfig(cfg);
+  }
+
   redirect("/");
 }
 
@@ -70,7 +98,7 @@ void handleRoot()
   stream.sendHeader("Pragma", "no-cache");
   stream.sendHeader("Expires", "-1");
 
-  render_INDEX_HTML(stream, cfg.color, cfg.speed, cfg.pixelOffset);
+  render_INDEX_HTML(stream, cfg.color, cfg.speed, cfg.pixelOffset, cfg.bump1Height, cfg.bump2Height, cfg.bump1X, cfg.bump2X);
 }
 
 void setup()

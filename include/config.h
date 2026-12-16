@@ -23,6 +23,10 @@ struct Config
     /// The timing offset between pixels in a strip
     /// In the range [-100, 100]
     int8_t pixelOffset;
+
+    /// Values for the bump function that defines the pulse shape.
+    float bump1X, bump1Height,
+        bump2X, bump2Height;
 };
 
 // XORing this with the sizeof(Config) makes sure

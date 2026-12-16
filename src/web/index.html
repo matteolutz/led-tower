@@ -20,6 +20,7 @@
         align-items: center;
         font-family: sans-serif;
         padding: 2rem;
+        overflow: hidden;
       }
 
       #form {
@@ -50,6 +51,14 @@
         cursor: pointer;
       }
 
+      input[type="range"][orient="vertical"] {
+        writing-mode: vertical-lr;
+        direction: rtl;
+        appearance: slider-vertical;
+        width: 16px;
+        vertical-align: bottom;
+      }
+
       input[type="submit"] {
         appearance: none;
         -webkit-appearance: none;
@@ -73,6 +82,31 @@
           cursor: not-allowed;
         }
       }
+
+      .slider-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 250px;
+      }
+
+      .slider-wrap input[type="range"] {
+        width: 100%;
+        margin: 0;
+        z-index: 1; /* keeps thumb above the marker */
+      }
+
+      .slider-wrap::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 2px;
+        height: 20px;
+        background: #666;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
     </style>
   </head>
   <body>
@@ -95,16 +129,71 @@
 
       <div style="display: flex; gap: 1rem">
         <label for="offset">Pixel Offset: </label>
-        <input
-          style="flex-grow: 1"
-          class="input"
-          id="offset"
-          type="range"
-          min="-100"
-          max="100"
-          name="offset"
-          value="{{INT:OFFSET}}"
-        />
+        <div class="slider-wrap" style="flex-grow: 1">
+          <input
+            style="width: 100%"
+            class="input"
+            id="offset"
+            type="range"
+            min="-100"
+            max="100"
+            name="offset"
+            value="{{INT:OFFSET}}"
+            list="mid-tick"
+          />
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column">
+        <div style="display: flex">
+          <input
+            class="input"
+            step="0.01"
+            min="0"
+            max="1"
+            type="range"
+            orient="vertical"
+            id="bump1Height"
+            name="bump1Height"
+            value="{{FLOAT:BUMP1_HEIGHT}}"
+          />
+          <canvas style="flex-grow: 1; border: 1px solid #ccc"></canvas>
+          <input
+            class="input"
+            step="0.01"
+            min="0"
+            max="1"
+            type="range"
+            orient="vertical"
+            id="bump2Height"
+            name="bump2Height"
+            value="{{FLOAT:BUMP2_HEIGHT}}"
+          />
+        </div>
+        <div style="display: flex; gap: 0.5rem; padding: 0 0.5rem">
+          <input
+            class="input"
+            step="0.01"
+            min="0"
+            max="1"
+            style="flex-grow: 1"
+            type="range"
+            id="bump1X"
+            name="bump1X"
+            value="{{FLOAT:BUMP1_X}}"
+          />
+          <input
+            class="input"
+            step="0.01"
+            min="0"
+            max="1"
+            style="flex-grow: 1"
+            type="range"
+            id="bump2X"
+            name="bump2X"
+            value="{{FLOAT:BUMP2_X}}"
+          />
+        </div>
       </div>
 
       <input id="submit" type="submit" value="Update" disabled />
@@ -118,6 +207,61 @@
           submitButton.disabled = false;
         });
       });
+    </script>
+
+    <script>
+      const bump1HeightInput = document.getElementById("bump1Height");
+      const bump2HeightInput = document.getElementById("bump2Height");
+      const bump1XInput = document.getElementById("bump1X");
+      const bump2XInput = document.getElementById("bump2X");
+      const canvas = document.querySelector("canvas");
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+
+      const ctx = canvas.getContext("2d");
+      const bump = (x, center, width) => {
+        let d = x - center;
+        d -= Math.floor(d + 0.5); // wrap around, so there's no jump between beats
+        d /= width;
+        return Math.exp(-d * d);
+      };
+
+      const pulse = (x, bump1X, bump1Height, bump2X, bump2Height) => {
+        x = x % 1.0;
+
+        const p =
+          bump1Height * bump(x, bump1X, 0.06) +
+          bump2Height * bump(x, bump2X, 0.1);
+        return Math.min(p, 1.0);
+      };
+
+      function updateCanvas() {
+        const bump1Height = parseFloat(bump1HeightInput.value);
+        const bump2Height = parseFloat(bump2HeightInput.value);
+        const bump1X = parseFloat(bump1XInput.value);
+        const bump2X = parseFloat(bump2XInput.value);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+
+        for (let i = 0; i <= 100; i++) {
+          const x = i / 100;
+          const y = pulse(x, bump1X, bump1Height, bump2X, bump2Height);
+          ctx.lineTo(x * canvas.width, canvas.height - y * canvas.height);
+        }
+
+        ctx.stroke();
+      }
+
+      [bump1HeightInput, bump2HeightInput, bump1XInput, bump2XInput].forEach(
+        (input) => {
+          input.addEventListener("input", updateCanvas);
+        },
+      );
+
+      updateCanvas();
     </script>
   </body>
 </html>

@@ -10,33 +10,45 @@
 #include <ESPTemplate.h>
 
 // Template: index.html
-static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>LED Tower</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;padding:2rem;font-family:sans-serif;display:flex}#form{flex-direction:column;justify-content:center;align-items:center;gap:2rem;width:100%;max-width:52rem;display:flex;&>*{width:100%}}input[type=color]{-webkit-appearance:none;appearance:none;cursor:pointer;background:0 0;border:2px solid #ddd;border-radius:12px;height:4rem;padding:.25rem}input[type=submit]{-webkit-appearance:none;appearance:none;color:#fff;cursor:pointer;background:#3860a9;border:2px solid #ddd;border-radius:12px;outline:none;height:4rem;padding:.25rem;font-size:1.25rem;transition:all .2s ease-in-out;&:disabled{opacity:.5;cursor:not-allowed}}</style><body><form action=/ id=form method=post><input class=input name=color type=color value=><div style=gap:1rem;display:flex><label for=speed>Speed:</label><input class=input id=speed max=100 min=0 name=speed style=flex-grow:1 type=range value=></div><div style=gap:1rem;display:flex><label for=offset>Pixel Offset:</label><input class=input id=offset max=100 min=-100 name=offset style=flex-grow:1 type=range value=></div><input disabled id=submit type=submit value=Update></form><script>const allInputs=document.querySelectorAll(`form .input`),submitButton=document.getElementById(`submit`);allInputs.forEach(input=>{input.addEventListener(`input`,()=>{submitButton.disabled=!1})});</script>)esptemplate";
+static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>LED Tower</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;padding:2rem;font-family:sans-serif;display:flex;overflow:hidden}#form{flex-direction:column;justify-content:center;align-items:center;gap:2rem;width:100%;max-width:52rem;display:flex;&>*{width:100%}}input[type=color]{-webkit-appearance:none;appearance:none;cursor:pointer;background:0 0;border:2px solid #ddd;border-radius:12px;height:4rem;padding:.25rem}input[type=range][orient=vertical]{writing-mode:vertical-lr;appearance:slider-vertical;vertical-align:bottom;direction:rtl;width:16px}input[type=submit]{-webkit-appearance:none;appearance:none;color:#fff;cursor:pointer;background:#3860a9;border:2px solid #ddd;border-radius:12px;outline:none;height:4rem;padding:.25rem;font-size:1.25rem;transition:all .2s ease-in-out;&:disabled{opacity:.5;cursor:not-allowed}}.slider-wrap{align-items:center;width:250px;display:flex;position:relative}.slider-wrap input[type=range]{z-index:1;width:100%;margin:0}.slider-wrap:after{content:"";pointer-events:none;background:#666;width:2px;height:20px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}</style><body><form action=/ id=form method=post><input class=input name=color type=color value=><div style=gap:1rem;display:flex><label for=speed>Speed:</label><input class=input id=speed max=100 min=0 name=speed style=flex-grow:1 type=range value=></div><div style=gap:1rem;display:flex><label for=offset>Pixel Offset:</label><div class=slider-wrap style=flex-grow:1><input class=input id=offset list=mid-tick max=100 min=-100 name=offset style=width:100% type=range value=></div></div><div style=flex-direction:column;display:flex><div style=display:flex><input class=input id=bump1Height max=1 min=0 name=bump1Height orient=vertical step=0.01 type=range value=><canvas style="border:1px solid #ccc;flex-grow:1"></canvas><input class=input id=bump2Height max=1 min=0 name=bump2Height orient=vertical step=0.01 type=range value=></div><div style="gap:.5rem;padding:0 .5rem;display:flex"><input class=input id=bump1X max=1 min=0 name=bump1X step=0.01 style=flex-grow:1 type=range value=><input class=input id=bump2X max=1 min=0 name=bump2X step=0.01 style=flex-grow:1 type=range value=></div></div><input disabled id=submit type=submit value=Update></form><script>const allInputs=document.querySelectorAll(`form .input`),submitButton=document.getElementById(`submit`);allInputs.forEach(input=>{input.addEventListener(`input`,()=>{submitButton.disabled=!1})});</script><script>const bump1HeightInput=document.getElementById(`bump1Height`),bump2HeightInput=document.getElementById(`bump2Height`),bump1XInput=document.getElementById(`bump1X`),bump2XInput=document.getElementById(`bump2X`),canvas=document.querySelector(`canvas`);canvas.width=canvas.clientWidth,canvas.height=canvas.clientHeight;const ctx=canvas.getContext(`2d`),bump=(x,center,width)=>{let d=x-center;return d-=Math.floor(d+.5),d/=width,Math.exp(-d*d)},pulse=(x,bump1X,bump1Height,bump2X,bump2Height)=>{x%=1;let p=bump1Height*bump(x,bump1X,.06)+bump2Height*bump(x,bump2X,.1);return Math.min(p,1)};function updateCanvas(){let bump1Height=parseFloat(bump1HeightInput.value),bump2Height=parseFloat(bump2HeightInput.value),bump1X=parseFloat(bump1XInput.value),bump2X=parseFloat(bump2XInput.value);ctx.clearRect(0,0,canvas.width,canvas.height),ctx.beginPath(),ctx.moveTo(0,canvas.height);for(let i=0;i<=100;i++){let x=i/100,y=pulse(x,bump1X,bump1Height,bump2X,bump2Height);ctx.lineTo(x*canvas.width,canvas.height-y*canvas.height)}ctx.stroke()}[bump1HeightInput,bump2HeightInput,bump1XInput,bump2XInput].forEach(input=>{input.addEventListener(`input`,updateCanvas)}),updateCanvas();</script>)esptemplate";
 
 static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 997}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 1437}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {997, 153}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1437, 153}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {1150, 172}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1590, 226}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 2}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {1322, 277}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1816, 189}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 3}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {2005, 166}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 4}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {2171, 157}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 5}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {2328, 99}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 6}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {2427, 1464}}},
 };
 
-inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed, int32_t offset)
+inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed, int32_t offset, float bump1_height, float bump2_height, float bump1_x, float bump2_x)
 {
   const esptemplate::TemplateValue values[] = {
     esptemplate::TemplateValue::color(color),
     esptemplate::TemplateValue::unsignedInteger(speed),
     esptemplate::TemplateValue::integer(offset),
+    esptemplate::TemplateValue::floating(bump1_height),
+    esptemplate::TemplateValue::floating(bump2_height),
+    esptemplate::TemplateValue::floating(bump1_x),
+    esptemplate::TemplateValue::floating(bump2_x),
   };
 
   esptemplate::render(
     writer,
     INDEX_HTML,
     INDEX_HTML_TOKENS,
-    7,
+    15,
     values,
-    3
+    7
   );
 }
 
