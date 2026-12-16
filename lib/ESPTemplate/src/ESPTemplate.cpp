@@ -60,6 +60,12 @@ namespace esptemplate
         case TemplateValue::Type::Boolean:
             writer.print(value.boolValue ? "true" : "false");
             break;
+        case TemplateValue::Type::Color:
+            // Render color as hex string, e.g., #RRGGBB
+            char colorBuffer[8];
+            snprintf(colorBuffer, sizeof(colorBuffer), "#%06X", value.colorValue & 0xFFFFFF);
+            writer.print(colorBuffer);
+            break;
         case TemplateValue::Type::Stream:
             value.streamCb(writer);
             break;

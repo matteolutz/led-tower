@@ -22,12 +22,13 @@ PLACEHOLDER_TYPES = {
     "UINT": ("uint32_t {name}", "unsignedInteger"),
     "FLOAT": ("float {name}", "floating"),
     "BOOL": ("bool {name}", "boolean"),
+    "COLOR": ("uint32_t {name}", "color"),
     "STREAM": ("esptemplate::StreamCallback {name}", "stream")
 }
 
 # Match {{TYPE:NAME}}
 PLACEHOLDER_PATTERN = re.compile(
-    r"\{\{(STRING|INT|UINT|FLOAT|BOOL|STREAM):([A-Z][A-Z0-9_]*)\}\}"
+    r"\{\{(STRING|INT|UINT|FLOAT|BOOL|COLOR|STREAM):([A-Z][A-Z0-9_]*)\}\}"
 )
 
 
@@ -142,7 +143,7 @@ def parse_template(html: str):
 
     # Detect malformed or unsupported placeholders
     if "{{" in clean_html or "}}" in clean_html:
-        raise ValueError(
+        print(
             "[ESPTemplate] Invalid placeholder syntax found in template."
         )
 

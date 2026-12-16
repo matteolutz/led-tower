@@ -49,6 +49,7 @@ namespace esptemplate
             UnsignedInteger,
             Float,
             Boolean,
+            Color,
             Stream
         } type;
 
@@ -60,6 +61,7 @@ namespace esptemplate
             uint32_t uintValue;
             float floatValue;
             bool boolValue;
+            uint32_t colorValue;
             StreamCallback streamCb;
         };
 
@@ -105,6 +107,15 @@ namespace esptemplate
             TemplateValue v;
             v.type = Type::Boolean;
             v.boolValue = value;
+            return v;
+        }
+
+        /// Creates a color value.
+        static TemplateValue color(uint32_t value)
+        {
+            TemplateValue v;
+            v.type = Type::Color;
+            v.colorValue = value;
             return v;
         }
 
