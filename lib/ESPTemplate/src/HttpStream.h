@@ -4,16 +4,26 @@
 
 namespace esptemplate
 {
+    /// Adapts a connected Arduino client to Print for a simple HTTP response.
+    ///
+    /// The client must provide write(), flush(), and stop() methods and must
+    /// outlive this adapter. Construction sends the HTTP status line and headers;
+    /// destruction flushes and stops the client.
     template <typename T>
     class HttpStream : public Print
     {
     public:
+        /// Starts a response with the given status and content type.
+        ///
+        /// Defaults to status 200 and content type "text/html". The response
+        /// includes a Connection: close header.
         HttpStream(T &client, int statusCode = 200, const char *contentType = "text/html")
             : m_Client(client), statusCode(statusCode), contentType(contentType)
         {
             sendHeaders();
         }
 
+        /// Flushes and closes the client.
         ~HttpStream()
         {
             m_Client.flush();
