@@ -2,36 +2,22 @@
 
 #include <Arduino.h>
 
-#if defined(ESP8266) || defined(ESP32)
-#include <Client.h>
-#endif
-
 namespace esptemplate
 {
+    template <typename T>
     class HttpStream : public Print
     {
     public:
-        HttpStream(Stream &client, void (*closeCb)(Stream &), int statusCode = 200, const char *contentType = "text/html")
-            : m_Client(client), statusCode(statusCode), contentType(contentType), closeCb(closeCb)
+        HttpStream(T &client, int statusCode = 200, const char *contentType = "text/html")
+            : m_Client(client), statusCode(statusCode), contentType(contentType)
         {
             sendHeaders();
         }
 
-#if defined(ESP8266) || defined(ESP32)
-        HttpStream(Client &client, int statusCode = 200, const char *contentType = "text/html")
-            : HttpStream(client, [](Stream &client)
-                         { reinterpret_cast<Client &>(client).stop(); }, statusCode, contentType)
-        {
-        }
-#endif
-
         ~HttpStream()
         {
             m_Client.flush();
-            if (closeCb)
-            {
-                (*closeCb)(m_Client);
-            }
+            m_Client.stop();
         }
 
         size_t write(uint8_t b) override
@@ -45,12 +31,10 @@ namespace esptemplate
         }
 
     private:
-        Stream &m_Client;
+        T &m_Client;
 
         int statusCode;
         const char *contentType;
-
-        void (*closeCb)(Stream &);
 
         void sendHeader(const char *name, const char *value)
         {
