@@ -49,8 +49,4 @@ private:
     int16_t m_StripOffset;
 };
 
-static const LedStrip LED_STRIPS[] = {
-    LedStrip(Adafruit_NeoPixel(30, 5, NEO_GRB + NEO_KHZ800), (LedStripSegment[]){{0}}, 0),
-};
-
 #endif // LED_H

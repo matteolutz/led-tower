@@ -1,14 +1,19 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+#include <Arduino.h>
+#include <EEPROM.h>
+#include "led.h"
+
 #define WIFI_AP_SSID "Hannas Kunst Projekt"
 #define WIFI_AP_PASSWORD "12345678"
 
 #define HTTP_PORT 80
 #define DNS_PORT 53
 
-#include <Arduino.h>
-#include <EEPROM.h>
+static const LedStrip LED_STRIPS[] = {
+    LedStrip(Adafruit_NeoPixel(30, 5, NEO_GRB + NEO_KHZ800), (LedStripSegment[]){{0}}, 0),
+};
 
 struct Config
 {
