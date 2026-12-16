@@ -1,2 +1,5 @@
-<h1>This is the edit page</h1><br>
-<h2>Name {{STRING:NAME}}, Age {{INT:AGE}}</h2>
+<form action="/edit" method="POST">
+    <input type="text" name="name" placeholder="Name" value="{{STRING:NAME}} " required>
+    <input type="number" name="age" placeholder="Age" value="{{INT:AGE}}" required>
+    <input type="submit" value="Submit">
+</form>

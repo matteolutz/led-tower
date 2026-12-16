@@ -17,11 +17,19 @@ using WebServer = ESP8266WebServer;
 
 #include "config.h"
 
+Config cfg;
+
 DNSServer dns;
 WebServer server(HTTP_PORT);
 
 IPAddress apIp(192, 168, 4, 1);
 IPAddress netmask(255, 255, 255, 0);
+
+void redirect(const char *to)
+{
+  server.sendHeader("Location", to, true);
+  server.send(302, "text/plain", "");
+}
 
 void renderPage(esptemplate::StreamCallback page)
 {
@@ -32,19 +40,25 @@ void renderPage(esptemplate::StreamCallback page)
 
 void handleRoot()
 {
-  const char *name = "";
-  if (server.hasArg("name"))
+  renderPage(stream_INDEX_HTML(cfg.name, cfg.age));
+}
+
+void handleEdit()
+{
+  renderPage(stream_EDIT_HTML(cfg.name, cfg.age));
+}
+
+void handleEditPost()
+{
+  // get the name and age from the POST request
+  if (server.hasArg("name") && server.hasArg("age"))
   {
-    name = server.arg("name").c_str();
+    strncpy(cfg.name, server.arg("name").c_str(), sizeof(cfg.name));
+    cfg.age = server.arg("age").toInt();
+    storeConfig(cfg);
   }
 
-  int age = 0;
-  if (server.hasArg("age"))
-  {
-    age = server.arg("age").toInt();
-  }
-
-  renderPage(stream_EDIT_HTML(name, age));
+  redirect("/");
 }
 
 void setup()
@@ -55,6 +69,8 @@ void setup()
     ;
   }
 
+  loadConfig(cfg);
+
   WiFi.mode(WIFI_AP);
   WiFi.softAPConfig(apIp, apIp, netmask);
   WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD);
@@ -63,6 +79,8 @@ void setup()
   dns.start(DNS_PORT, "tower.local", apIp);
 
   server.on("/", handleRoot);
+  server.on("/edit", HTTP_GET, handleEdit);
+  server.on("/edit", HTTP_POST, handleEditPost);
   server.begin();
 
   Serial.println("HTTP server started at http://tower.local/");

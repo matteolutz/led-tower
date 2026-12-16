@@ -8,14 +8,14 @@
 #include <ESPTemplate.h>
 
 // Template: edit.html
-static const char EDIT_HTML[] PROGMEM = R"esptemplate(<h1>This is the edit page</h1><br><h2>Name , Age </h2>)esptemplate";
+static const char EDIT_HTML[] PROGMEM = R"esptemplate(<form action=/edit method=POST><input value=" " name=name placeholder=Name required><input name=age placeholder=Age required type=number value=><input type=submit value=Submit></form>)esptemplate";
 
 static const esptemplate::TemplateToken EDIT_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 43}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 45}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {43, 6}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {45, 98}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {49, 5}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {143, 40}}},
 };
 
 inline void render_EDIT_HTML(Print& writer, const char* name, int32_t age)
@@ -36,6 +36,36 @@ inline void render_EDIT_HTML(Print& writer, const char* name, int32_t age)
 }
 
 #define stream_EDIT_HTML(...) [&](Print &writer) { render_EDIT_HTML(writer, __VA_ARGS__); }
+
+// Template: index.html
+static const char INDEX_HTML[] PROGMEM = R"esptemplate(<h1>Name: </h1><h1>Age: </h1><a href=/edit>Edit</a>)esptemplate";
+
+static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 10}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {10, 14}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {24, 27}}},
+};
+
+inline void render_INDEX_HTML(Print& writer, const char* name, int32_t age)
+{
+  const esptemplate::TemplateValue values[] = {
+    esptemplate::TemplateValue::string(name),
+    esptemplate::TemplateValue::integer(age),
+  };
+
+  esptemplate::render(
+    writer,
+    INDEX_HTML,
+    INDEX_HTML_TOKENS,
+    5,
+    values,
+    2
+  );
+}
+
+#define stream_INDEX_HTML(...) [&](Print &writer) { render_INDEX_HTML(writer, __VA_ARGS__); }
 
 // Template: page.html
 static const char PAGE_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>This is the title</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;font-family:sans-serif;display:flex}</style><body>)esptemplate";
