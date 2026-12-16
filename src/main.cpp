@@ -1,16 +1,6 @@
 #include <Arduino.h>
 
-#if defined(ESP8266)
-#include <ESP8266WiFi.h>
-#include <ESP8266WebServer.h>
-
-using WebServer = ESP8266WebServer;
-
-#elif defined(ESP32)
-#include <WiFi.h>
-#include <WebServer.h>
-#endif
-
+#include <server.h>
 #include <DNSServer.h>
 
 #include "html_templates.h"
@@ -60,6 +50,11 @@ void handleRoot()
 {
   auto client = server.client();
   auto stream = esptemplate::HttpStream(client);
+
+  stream.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  stream.sendHeader("Pragma", "no-cache");
+  stream.sendHeader("Expires", "-1");
+
   render_INDEX_HTML(stream, cfg.color, cfg.speed);
 }
 
@@ -78,10 +73,15 @@ void setup()
   WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD);
 
   dns.setErrorReplyCode(DNSReplyCode::NonExistentDomain);
-  dns.start(DNS_PORT, "tower.local", apIp);
+  dns.start(DNS_PORT, "*", apIp);
 
   server.on("/", HTTP_GET, handleRoot);
   server.on("/", HTTP_POST, handleRootPost);
+
+  server.on("/hotspot-detect.html", HTTP_GET, handleRoot);
+  server.on("/generate_204", HTTP_GET, handleRoot);
+  server.on("/ncsi.txt", HTTP_GET, handleRoot);
+
   server.begin();
 
   Serial.println("HTTP server started at http://tower.local/");
