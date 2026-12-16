@@ -7,52 +7,22 @@
 #include <Arduino.h>
 #include <ESPTemplate.h>
 
-// Template: edit.html
-static const char EDIT_HTML[] PROGMEM = R"esptemplate(<form action=/edit method=POST><input value=" " name=name placeholder=Name required><input name=age placeholder=Age required type=number value=><input type=submit value=Submit></form>)esptemplate";
-
-static const esptemplate::TemplateToken EDIT_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 45}}},
-  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {45, 98}}},
-  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {143, 40}}},
-};
-
-inline void render_EDIT_HTML(Print& writer, const char* name, int32_t age)
-{
-  const esptemplate::TemplateValue values[] = {
-    esptemplate::TemplateValue::string(name),
-    esptemplate::TemplateValue::integer(age),
-  };
-
-  esptemplate::render(
-    writer,
-    EDIT_HTML,
-    EDIT_HTML_TOKENS,
-    5,
-    values,
-    2
-  );
-}
-
-#define stream_EDIT_HTML(...) [&](Print &writer) { render_EDIT_HTML(writer, __VA_ARGS__); }
-
 // Template: index.html
-static const char INDEX_HTML[] PROGMEM = R"esptemplate(<h1>Name: </h1><h1>Age: </h1><a href=/edit>Edit</a>)esptemplate";
+static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>LED Tower</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;padding:2rem;font-family:sans-serif;display:flex}#form{flex-direction:column;justify-content:center;align-items:center;gap:2rem;width:100%;max-width:52rem;display:flex;&>*{width:100%}}input[type=color]{-webkit-appearance:none;appearance:none;cursor:pointer;background:0 0;border:2px solid #ddd;border-radius:12px;height:4rem;padding:.25rem}input[type=submit]{-webkit-appearance:none;appearance:none;color:#fff;cursor:pointer;background:#3860a9;border:2px solid #ddd;border-radius:12px;outline:none;height:4rem;padding:.25rem;font-size:1.25rem;transition:all .2s ease-in-out;&:disabled{opacity:.5;cursor:not-allowed}}</style><body><form action=/ id=form method=post><input class=input name=color type=color value=><div style=gap:1rem;display:flex><label for=speed>Speed:</label><input class=input id=speed max=100 min=0 name=speed style=flex-grow:1 type=range value=></div><input disabled id=submit type=submit value=Update></form><script>const allInputs=document.querySelectorAll(`form .input`),submitButton=document.getElementById(`submit`);allInputs.forEach(input=>{input.addEventListener(`input`,()=>{submitButton.disabled=!1})});</script>)esptemplate";
 
 static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 10}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 997}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {10, 14}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {997, 153}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {24, 27}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1150, 277}}},
 };
 
-inline void render_INDEX_HTML(Print& writer, const char* name, int32_t age)
+inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed)
 {
   const esptemplate::TemplateValue values[] = {
-    esptemplate::TemplateValue::string(name),
-    esptemplate::TemplateValue::integer(age),
+    esptemplate::TemplateValue::color(color),
+    esptemplate::TemplateValue::unsignedInteger(speed),
   };
 
   esptemplate::render(
@@ -66,30 +36,4 @@ inline void render_INDEX_HTML(Print& writer, const char* name, int32_t age)
 }
 
 #define stream_INDEX_HTML(...) [&](Print &writer) { render_INDEX_HTML(writer, __VA_ARGS__); }
-
-// Template: page.html
-static const char PAGE_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>This is the title</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;font-family:sans-serif;display:flex}</style><body>)esptemplate";
-
-static const esptemplate::TemplateToken PAGE_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 343}}},
-  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-};
-
-inline void render_PAGE_HTML(Print& writer, esptemplate::StreamCallback page)
-{
-  const esptemplate::TemplateValue values[] = {
-    esptemplate::TemplateValue::stream(page),
-  };
-
-  esptemplate::render(
-    writer,
-    PAGE_HTML,
-    PAGE_HTML_TOKENS,
-    2,
-    values,
-    1
-  );
-}
-
-#define stream_PAGE_HTML(...) [&](Print &writer) { render_PAGE_HTML(writer, __VA_ARGS__); }
 

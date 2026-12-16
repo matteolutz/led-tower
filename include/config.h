@@ -10,20 +10,31 @@
 #include <Arduino.h>
 #include <EEPROM.h>
 
-#define CONFIG_MAGIC 0xDEADBEEF
-
 struct Config
 {
     uint32_t magic;
-    char name[32];
-    int age;
+
+    uint32_t color;
+    uint8_t speed;
 };
+
+// XORing this with the sizeof(Config) makes sure
+// that the any stored config is invalidated when
+// the struct changes.
+#define CONFIG_MAGIC (0xDEADBEEF ^ sizeof(Config))
 
 void storeConfig(const Config &config)
 {
     EEPROM.begin(sizeof(Config));
     EEPROM.put(0, config);
     EEPROM.commit();
+}
+
+void loadDefaultConfig(Config &config)
+{
+    config.magic = CONFIG_MAGIC;
+    config.color = 0xFF0000; // Default color (red)
+    config.speed = 50;       // Default speed
 }
 
 void loadConfig(Config &config)
@@ -33,10 +44,7 @@ void loadConfig(Config &config)
 
     if (config.magic != CONFIG_MAGIC)
     {
-        // Set default values if magic number doesn't match
-        config.magic = CONFIG_MAGIC;
-        strncpy(config.name, "Default Name", sizeof(config.name));
-        config.age = 0;
+        loadDefaultConfig(config);
         storeConfig(config);
     }
 }

@@ -1,3 +1,109 @@
-<h1>Name: {{STRING:NAME}}</h1>
-<h1>Age: {{INT:AGE}}</h1>
-<a href="/edit">Edit</a>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LED Tower</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100vw;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: sans-serif;
+        padding: 2rem;
+      }
+
+      #form {
+        width: 100%;
+        max-width: 52rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+
+        & > * {
+          width: 100%;
+        }
+      }
+
+      input[type="color"] {
+        appearance: none;
+        -webkit-appearance: none;
+
+        height: 4rem;
+        padding: 0.25rem;
+
+        border: 2px solid #ddd;
+        border-radius: 12px;
+        background: transparent;
+
+        cursor: pointer;
+      }
+
+      input[type="submit"] {
+        appearance: none;
+        -webkit-appearance: none;
+        outline: none;
+
+        height: 4rem;
+        padding: 0.25rem;
+
+        border: 2px solid #ddd;
+        border-radius: 12px;
+        background: transparent;
+        font-size: 1.25rem;
+        background-color: #3860a9;
+        color: #fff;
+
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <form id="form" action="/" method="post">
+      <input class="input" type="color" name="color" value="{{COLOR:COLOR}}" />
+
+      <div style="display: flex; gap: 1rem">
+        <label for="speed">Speed: </label>
+        <input
+          style="flex-grow: 1"
+          class="input"
+          id="speed"
+          type="range"
+          min="0"
+          max="100"
+          name="speed"
+          value="{{UINT:SPEED}}"
+        />
+      </div>
+
+      <input id="submit" type="submit" value="Update" disabled />
+    </form>
+
+    <script>
+      const allInputs = document.querySelectorAll("form .input");
+      const submitButton = document.getElementById("submit");
+      allInputs.forEach((input) => {
+        input.addEventListener("input", () => {
+          submitButton.disabled = false;
+        });
+      });
+    </script>
+  </body>
+</html>

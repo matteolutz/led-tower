@@ -31,34 +31,36 @@ void redirect(const char *to)
   server.send(302, "text/plain", "");
 }
 
-void renderPage(esptemplate::StreamCallback page)
+void handleRootPost()
 {
-  auto client = server.client();
-  auto stream = esptemplate::HttpStream(client);
-  render_PAGE_HTML(stream, page);
-}
-
-void handleRoot()
-{
-  renderPage(stream_INDEX_HTML(cfg.name, cfg.age));
-}
-
-void handleEdit()
-{
-  renderPage(stream_EDIT_HTML(cfg.name, cfg.age));
-}
-
-void handleEditPost()
-{
-  // get the name and age from the POST request
-  if (server.hasArg("name") && server.hasArg("age"))
+  if (server.hasArg("color"))
   {
-    strncpy(cfg.name, server.arg("name").c_str(), sizeof(cfg.name));
-    cfg.age = server.arg("age").toInt();
+    String colorStr = server.arg("color");
+    if (colorStr.length() == 7 && colorStr[0] == '#')
+    {
+      uint32_t colorValue = strtoul(colorStr.c_str() + 1, nullptr, 16);
+      cfg.color = colorValue;
+      storeConfig(cfg);
+    }
+  }
+
+  if (server.hasArg("speed"))
+  {
+    String speedStr = server.arg("speed");
+    int speedValue = constrain(speedStr.toInt(), 0, 100);
+
+    cfg.speed = static_cast<uint8_t>(speedValue);
     storeConfig(cfg);
   }
 
   redirect("/");
+}
+
+void handleRoot()
+{
+  auto client = server.client();
+  auto stream = esptemplate::HttpStream(client);
+  render_INDEX_HTML(stream, cfg.color, cfg.speed);
 }
 
 void setup()
@@ -78,9 +80,8 @@ void setup()
   dns.setErrorReplyCode(DNSReplyCode::NonExistentDomain);
   dns.start(DNS_PORT, "tower.local", apIp);
 
-  server.on("/", handleRoot);
-  server.on("/edit", HTTP_GET, handleEdit);
-  server.on("/edit", HTTP_POST, handleEditPost);
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/", HTTP_POST, handleRootPost);
   server.begin();
 
   Serial.println("HTTP server started at http://tower.local/");
