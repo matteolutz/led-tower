@@ -10,30 +10,33 @@
 #include <ESPTemplate.h>
 
 // Template: index.html
-static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>LED Tower</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;padding:2rem;font-family:sans-serif;display:flex}#form{flex-direction:column;justify-content:center;align-items:center;gap:2rem;width:100%;max-width:52rem;display:flex;&>*{width:100%}}input[type=color]{-webkit-appearance:none;appearance:none;cursor:pointer;background:0 0;border:2px solid #ddd;border-radius:12px;height:4rem;padding:.25rem}input[type=submit]{-webkit-appearance:none;appearance:none;color:#fff;cursor:pointer;background:#3860a9;border:2px solid #ddd;border-radius:12px;outline:none;height:4rem;padding:.25rem;font-size:1.25rem;transition:all .2s ease-in-out;&:disabled{opacity:.5;cursor:not-allowed}}</style><body><form action=/ id=form method=post><input class=input name=color type=color value=><div style=gap:1rem;display:flex><label for=speed>Speed:</label><input class=input id=speed max=100 min=0 name=speed style=flex-grow:1 type=range value=></div><input disabled id=submit type=submit value=Update></form><script>const allInputs=document.querySelectorAll(`form .input`),submitButton=document.getElementById(`submit`);allInputs.forEach(input=>{input.addEventListener(`input`,()=>{submitButton.disabled=!1})});</script>)esptemplate";
+static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>LED Tower</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;padding:2rem;font-family:sans-serif;display:flex}#form{flex-direction:column;justify-content:center;align-items:center;gap:2rem;width:100%;max-width:52rem;display:flex;&>*{width:100%}}input[type=color]{-webkit-appearance:none;appearance:none;cursor:pointer;background:0 0;border:2px solid #ddd;border-radius:12px;height:4rem;padding:.25rem}input[type=submit]{-webkit-appearance:none;appearance:none;color:#fff;cursor:pointer;background:#3860a9;border:2px solid #ddd;border-radius:12px;outline:none;height:4rem;padding:.25rem;font-size:1.25rem;transition:all .2s ease-in-out;&:disabled{opacity:.5;cursor:not-allowed}}</style><body><form action=/ id=form method=post><input class=input name=color type=color value=><div style=gap:1rem;display:flex><label for=speed>Speed:</label><input class=input id=speed max=100 min=0 name=speed style=flex-grow:1 type=range value=></div><div style=gap:1rem;display:flex><label for=offset>Pixel Offset:</label><input class=input id=offset max=100 min=-100 name=offset style=flex-grow:1 type=range value=></div><input disabled id=submit type=submit value=Update></form><script>const allInputs=document.querySelectorAll(`form .input`),submitButton=document.getElementById(`submit`);allInputs.forEach(input=>{input.addEventListener(`input`,()=>{submitButton.disabled=!1})});</script>)esptemplate";
 
 static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
   {.type = esptemplate::TokenType::Literal, {.literal = {0, 997}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
   {.type = esptemplate::TokenType::Literal, {.literal = {997, 153}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {1150, 277}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1150, 172}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 2}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {1322, 277}}},
 };
 
-inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed)
+inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed, int32_t offset)
 {
   const esptemplate::TemplateValue values[] = {
     esptemplate::TemplateValue::color(color),
     esptemplate::TemplateValue::unsignedInteger(speed),
+    esptemplate::TemplateValue::integer(offset),
   };
 
   esptemplate::render(
     writer,
     INDEX_HTML,
     INDEX_HTML_TOKENS,
-    5,
+    7,
     values,
-    2
+    3
   );
 }
 

@@ -1,7 +1,6 @@
 #ifndef LED_H
 #define LED_H
 
-#include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
 struct LedStripSegment
@@ -23,20 +22,28 @@ class LedStrip
 {
 public:
     template <size_t SegmentCount>
-    LedStrip(Adafruit_NeoPixel strip, const LedStripSegment (&segments)[SegmentCount], int16_t stripOffset = 0)
-        : m_Strip(strip), m_Segments(segments), m_SegmentCount(SegmentCount), m_StripOffset(stripOffset)
+    LedStrip(uint16_t numPixels, int16_t pin, neoPixelType type, const LedStripSegment (&segments)[SegmentCount], int16_t stripOffset = 0)
+        : m_Strip(numPixels, pin, type), m_Segments(segments), m_SegmentCount(SegmentCount), m_StripOffset(stripOffset)
     {
     }
 
     inline bool begin()
     {
-        return m_Strip.begin();
+        if (m_Strip.begin())
+        {
+            m_Strip.clear();
+            m_Strip.setBrightness(255);
+            m_Strip.show();
+            return true;
+        }
+
+        return false;
     }
 
-    void update(uint32_t color);
+    void update();
 
 private:
-    uint32_t ledValue(uint16_t led, float segmentMult, uint32_t color);
+    uint32_t pixelColor(uint16_t led, float segmentMult);
 
 private:
     Adafruit_NeoPixel m_Strip;

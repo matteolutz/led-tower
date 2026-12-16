@@ -1,6 +1,7 @@
 #include "led.h"
+#include "config.h"
 
-void LedStrip::update(uint32_t color)
+void LedStrip::update()
 {
     for (size_t s = 0; s < m_SegmentCount; ++s)
     {
@@ -9,13 +10,11 @@ void LedStrip::update(uint32_t color)
 
         for (uint16_t i = startIndex; i < endIndex; ++i)
         {
-            float segmentMult = map(
-                (float)i,
-                (float)startIndex, (float)(endIndex - 1),
-                m_Segments[s].brightnessStart, m_Segments[s].brightnessEnd);
+            float t = (float)(i - startIndex) / (float)(endIndex - startIndex);
+            float segmentMult = m_Segments[s].brightnessStart + t * (m_Segments[s].brightnessEnd - m_Segments[s].brightnessStart);
 
-            uint32_t value = ledValue(i, segmentMult, color);
-            m_Strip.setPixelColor(i, value);
+            uint32_t pColor = pixelColor(i, segmentMult);
+            m_Strip.setPixelColor(i, pColor);
         }
     }
 
@@ -36,18 +35,22 @@ static float pulse(float x)
 {
     x = fmod(x, 1.0f);
 
-    float p = bump(x, 0.15, 0.06) + 0.4 * bump(x, 0.45, 0.10);
+    float p = bump(x, 0.15, 0.06) + 0.2 * bump(x, 0.45, 0.10);
     return min(p, 1.0f);
 }
 
-uint32_t LedStrip::ledValue(uint16_t led, float segmentMult, uint32_t color)
+uint32_t LedStrip::pixelColor(uint16_t led, float segmentMult)
 {
     int16_t absOffset = led + m_StripOffset;
 
-    float mult = pulse(millis() / 1000.0f + (float)absOffset * 0.05f);
+    float speed = ((float)cfg.speed / 100.0f) * 0.002f;
+    float offsetMult = ((float)cfg.pixelOffset / 100.0f) * 0.05f;
+
+    float mult = pulse(millis() * speed + (float)absOffset * offsetMult);
 
     mult *= segmentMult;
 
+    uint32_t color = cfg.color;
     uint8_t r = (color >> 16) & 0xFF;
     uint8_t g = (color >> 8) & 0xFF;
     uint8_t b = color & 0xFF;

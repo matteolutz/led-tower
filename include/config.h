@@ -2,7 +2,6 @@
 #define CONFIG_H
 
 #include <Arduino.h>
-#include <EEPROM.h>
 #include "led.h"
 
 #define WIFI_AP_SSID "Hannas Kunst Projekt"
@@ -11,16 +10,19 @@
 #define HTTP_PORT 80
 #define DNS_PORT 53
 
-static const LedStrip LED_STRIPS[] = {
-    LedStrip(Adafruit_NeoPixel(30, 5, NEO_GRB + NEO_KHZ800), (LedStripSegment[]){{0}}, 0),
-};
-
 struct Config
 {
     uint32_t magic;
 
     uint32_t color;
+
+    /// Speed in the range [0, 100],
+    // where 0 is the slowest and 100 is the fastest.
     uint8_t speed;
+
+    /// The timing offset between pixels in a strip
+    /// In the range [-100, 100]
+    int8_t pixelOffset;
 };
 
 // XORing this with the sizeof(Config) makes sure
@@ -28,30 +30,13 @@ struct Config
 // the struct changes.
 #define CONFIG_MAGIC (0xDEADBEEF ^ sizeof(Config))
 
-void storeConfig(const Config &config)
-{
-    EEPROM.begin(sizeof(Config));
-    EEPROM.put(0, config);
-    EEPROM.commit();
-}
+/// Global config
+extern Config cfg;
 
-void loadDefaultConfig(Config &config)
-{
-    config.magic = CONFIG_MAGIC;
-    config.color = 0xFF0000; // Default color (red)
-    config.speed = 50;       // Default speed
-}
+void storeConfig(const Config &config);
 
-void loadConfig(Config &config)
-{
-    EEPROM.begin(sizeof(Config));
-    EEPROM.get(0, config);
+void loadDefaultConfig(Config &config);
 
-    if (config.magic != CONFIG_MAGIC)
-    {
-        loadDefaultConfig(config);
-        storeConfig(config);
-    }
-}
+void loadConfig(Config &config);
 
 #endif // CONFIG_H

@@ -93,6 +93,20 @@
         />
       </div>
 
+      <div style="display: flex; gap: 1rem">
+        <label for="offset">Pixel Offset: </label>
+        <input
+          style="flex-grow: 1"
+          class="input"
+          id="offset"
+          type="range"
+          min="-100"
+          max="100"
+          name="offset"
+          value="{{INT:OFFSET}}"
+        />
+      </div>
+
       <input id="submit" type="submit" value="Update" disabled />
     </form>
 

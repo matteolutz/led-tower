@@ -9,13 +9,17 @@
 
 #include "led.h"
 
-Config cfg;
-
 DNSServer dns;
 WebServer server(HTTP_PORT);
 
 IPAddress apIp(192, 168, 4, 1);
 IPAddress netmask(255, 255, 255, 0);
+
+Config cfg;
+
+LedStrip LED_STRIPS[] = {
+    LedStrip(20, D2, NEO_GRB + NEO_KHZ800, (LedStripSegment[]){{.startIndex = 0, .brightnessStart = 1.0, .brightnessEnd = 1.0}}, 0),
+};
 
 void redirect(const char *to)
 {
@@ -45,6 +49,15 @@ void handleRootPost()
     storeConfig(cfg);
   }
 
+  if (server.hasArg("offset"))
+  {
+    String offsetStr = server.arg("offset");
+    int offsetValue = constrain(offsetStr.toInt(), -100, 100);
+
+    cfg.pixelOffset = static_cast<int8_t>(offsetValue);
+    storeConfig(cfg);
+  }
+
   redirect("/");
 }
 
@@ -57,7 +70,7 @@ void handleRoot()
   stream.sendHeader("Pragma", "no-cache");
   stream.sendHeader("Expires", "-1");
 
-  render_INDEX_HTML(stream, cfg.color, cfg.speed);
+  render_INDEX_HTML(stream, cfg.color, cfg.speed, cfg.pixelOffset);
 }
 
 void setup()
@@ -86,6 +99,11 @@ void setup()
 
   server.begin();
 
+  for (auto &strip : LED_STRIPS)
+  {
+    strip.begin();
+  }
+
   Serial.println("HTTP server started at http://tower.local/");
 }
 
@@ -93,4 +111,9 @@ void loop()
 {
   dns.processNextRequest();
   server.handleClient();
+
+  for (auto &strip : LED_STRIPS)
+  {
+    strip.update();
+  }
 }
