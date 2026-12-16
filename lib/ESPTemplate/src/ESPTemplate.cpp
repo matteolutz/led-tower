@@ -60,6 +60,9 @@ namespace esptemplate
         case TemplateValue::Type::Boolean:
             writer.print(value.boolValue ? "true" : "false");
             break;
+        case TemplateValue::Type::Stream:
+            value.streamCb(writer);
+            break;
         }
     }
 }

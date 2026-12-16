@@ -9,7 +9,7 @@ try:
 except ImportError:
     result = env.Execute('"$PYTHONEXE" -m pip install minify-html')
     if result != 0:
-        print("Failed to install minify-html.")
+        print("[ESPTemplate] Failed to install minify-html.")
         env.Exit(1)
 
     import minify_html
@@ -17,16 +17,17 @@ except ImportError:
 
 # Supported placeholder types and their C++ equivalents
 PLACEHOLDER_TYPES = {
-    "STRING": ("const char*", "string"),
-    "INT": ("int32_t", "integer"),
-    "UINT": ("uint32_t", "unsignedInteger"),
-    "FLOAT": ("float", "floating"),
-    "BOOL": ("bool", "boolean"),
+    "STRING": ("const char* {name}", "string"),
+    "INT": ("int32_t {name}", "integer"),
+    "UINT": ("uint32_t {name}", "unsignedInteger"),
+    "FLOAT": ("float {name}", "floating"),
+    "BOOL": ("bool {name}", "boolean"),
+    "STREAM": ("esptemplate::StreamCallback {name}", "stream")
 }
 
 # Match {{TYPE:NAME}}
 PLACEHOLDER_PATTERN = re.compile(
-    r"\{\{(STRING|INT|UINT|FLOAT|BOOL):([A-Z][A-Z0-9_]*)\}\}"
+    r"\{\{(STRING|INT|UINT|FLOAT|BOOL|STREAM):([A-Z][A-Z0-9_]*)\}\}"
 )
 
 
@@ -90,7 +91,7 @@ def parse_template(html: str):
         if placeholder_name in placeholders:
             if placeholders[placeholder_name] != placeholder_type:
                 raise ValueError(
-                    f"Placeholder '{placeholder_name}' "
+                    f"[ESPTemplate] Placeholder '{placeholder_name}' "
                     f"has conflicting types."
                 )
         else:
@@ -142,7 +143,7 @@ def parse_template(html: str):
     # Detect malformed or unsupported placeholders
     if "{{" in clean_html or "}}" in clean_html:
         raise ValueError(
-            "Invalid placeholder syntax found in template."
+            "[ESPTemplate] Invalid placeholder syntax found in template."
         )
 
     return clean_html, tokens, placeholders
@@ -161,7 +162,7 @@ def generate_render_function(macro_name, tokens, placeholders):
         argument_name = make_argument_name(name)
 
         arguments.append(
-            f"{cpp_type} {argument_name}"
+            cpp_type.format(name=argument_name)
         )
 
         values.append(
@@ -192,6 +193,8 @@ def generate_render_function(macro_name, tokens, placeholders):
     {len(values)}
   );
 }}
+
+#define stream_{macro_name}(...) [&](Print &writer) {{ {function_name}(writer, __VA_ARGS__); }}
 """
 
     return code
@@ -252,7 +255,7 @@ if rel_template_dir:
 
         for file in template_files:
 
-            print(f"Processing template: {file.name}")
+            print(f"[ESPTemplate] Processing template: {file.name}")
 
             html_contents = minify_html_file(file)
 
@@ -265,7 +268,7 @@ if rel_template_dir:
 
             if macro_name in generated_names:
                 raise ValueError(
-                    f"Duplicate template name: {macro_name}"
+                    f"[ESPTemplate] Duplicate template name: {macro_name}"
                 )
 
             generated_names.add(macro_name)
@@ -294,4 +297,4 @@ if rel_template_dir:
 
             out_file.write("\n")
 
-    print(f"Generated templates: {out_file_path}")
+    print(f"[ESPTemplate] Generated templates: {out_file_path}")

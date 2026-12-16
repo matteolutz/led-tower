@@ -2,6 +2,7 @@
 #include <Arduino.h>
 
 #include "HttpStream.h"
+#include "StreamCallback.h"
 
 namespace esptemplate
 {
@@ -29,13 +30,16 @@ namespace esptemplate
 
     struct TemplateValue
     {
+        TemplateValue() {}
+
         enum class Type : uint8_t
         {
             String,
             Integer,
             UnsignedInteger,
             Float,
-            Boolean
+            Boolean,
+            Stream
         } type;
 
         union
@@ -45,6 +49,7 @@ namespace esptemplate
             uint32_t uintValue;
             float floatValue;
             bool boolValue;
+            StreamCallback streamCb;
         };
 
         static TemplateValue string(const char *value)
@@ -84,6 +89,14 @@ namespace esptemplate
             TemplateValue v;
             v.type = Type::Boolean;
             v.boolValue = value;
+            return v;
+        }
+
+        static TemplateValue stream(StreamCallback streamCb)
+        {
+            TemplateValue v;
+            v.type = Type::Stream;
+            v.streamCb = streamCb;
             return v;
         }
     };

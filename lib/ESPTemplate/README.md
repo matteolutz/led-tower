@@ -66,13 +66,14 @@ Placeholders use this syntax:
 
 Supported placeholder types:
 
-| Placeholder       | C++ argument  | Generated runtime value |
-| ----------------- | ------------- | ----------------------- |
-| `{{STRING:NAME}}` | `const char*` | string                  |
-| `{{INT:NAME}}`    | `int32_t`     | signed integer          |
-| `{{UINT:NAME}}`   | `uint32_t`    | unsigned integer        |
-| `{{FLOAT:NAME}}`  | `float`       | floating-point number   |
-| `{{BOOL:NAME}}`   | `bool`        | `true` or `false`       |
+| Placeholder       | C++ argument                  | Generated runtime value                           |
+| ----------------- | ----------------------------- | ------------------------------------------------- |
+| `{{STRING:NAME}}` | `const char*`                 | string                                            |
+| `{{INT:NAME}}`    | `int32_t`                     | signed integer                                    |
+| `{{UINT:NAME}}`   | `uint32_t`                    | unsigned integer                                  |
+| `{{FLOAT:NAME}}`  | `float`                       | floating-point number                             |
+| `{{BOOL:NAME}}`   | `bool`                        | `true` or `false`                                 |
+| `{{STREAM:NAME}}` | `esptemplate::StreamCallback` | writes callback output to the same `Print` writer |
 
 The same placeholder name may appear multiple times. Its argument is generated once and reused at every occurrence. A name used with two different types causes a build error.
 
@@ -115,7 +116,42 @@ Argument names are normalized to lowercase C++ parameters. For example:
 {{UINT:SIZE}}    ->  uint32_t size
 {{FLOAT:VALUE}}  ->  float value
 {{BOOL:ACTIVE}}  ->  bool active
+{{STREAM:BODY}}  ->  esptemplate::StreamCallback body
 ```
+
+### Compose templates with `STREAM`
+
+Use a `STREAM` placeholder when one template should include content rendered by another template. For example, `layout.html` can contain:
+
+```html
+<h1>{{STRING:TITLE}}</h1>
+<main>{{STREAM:CONTENT}}</main>
+```
+
+With an `article.html` template such as:
+
+```html
+<p>{{STRING:BODY}}</p>
+```
+
+pass its generated `stream_ARTICLE_HTML(...)` callback to the layout renderer:
+
+```cpp
+void renderPage(Print& writer, const char* title, const char* body)
+{
+  render_LAYOUT_HTML(writer, title, stream_ARTICLE_HTML(body));
+}
+```
+
+Each generated `stream_<TEMPLATE>(...)` helper creates an `esptemplate::StreamCallback` that renders that template to the writer it receives. You can also pass a callable that writes to a `Print&` directly:
+
+```cpp
+render_LAYOUT_HTML(writer, "Notice", [](Print& output) {
+  output.print("<strong>Live content</strong>");
+});
+```
+
+This composes templates directly in the output stream instead of building an intermediate `String`. The callback is invoked synchronously during rendering; do not retain it for later use. Any variables it captures must remain alive until rendering finishes.
 
 ## Output destinations
 

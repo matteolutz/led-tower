@@ -23,11 +23,28 @@ WebServer server(HTTP_PORT);
 IPAddress apIp(192, 168, 4, 1);
 IPAddress netmask(255, 255, 255, 0);
 
-void handleRoot()
+void renderPage(esptemplate::StreamCallback page)
 {
   auto client = server.client();
   auto stream = esptemplate::HttpStream(client);
-  render_INDEX_HTML(stream, "Hello World!", 42);
+  render_PAGE_HTML(stream, page);
+}
+
+void handleRoot()
+{
+  const char *name = "";
+  if (server.hasArg("name"))
+  {
+    name = server.arg("name").c_str();
+  }
+
+  int age = 0;
+  if (server.hasArg("age"))
+  {
+    age = server.arg("age").toInt();
+  }
+
+  renderPage(stream_EDIT_HTML(name, age));
 }
 
 void setup()

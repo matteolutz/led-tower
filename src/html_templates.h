@@ -7,32 +7,59 @@
 #include <Arduino.h>
 #include <ESPTemplate.h>
 
-// Template: index.html
-static const char INDEX_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>This is the title</title><style>*{box-sizing:border-box;margin:0;padding:0}body{justify-content:center;align-items:center;width:100vw;height:100dvh;font-family:sans-serif;display:flex}</style><body>Message = , Count = , Message (but a second time) = )esptemplate";
+// Template: edit.html
+static const char EDIT_HTML[] PROGMEM = R"esptemplate(<h1>This is the edit page</h1><br><h2>Name , Age </h2>)esptemplate";
 
-static const esptemplate::TemplateToken INDEX_HTML_TOKENS[] PROGMEM = {
-  {.type = esptemplate::TokenType::Literal, {.literal = {0, 331}}},
+static const esptemplate::TemplateToken EDIT_HTML_TOKENS[] PROGMEM = {
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 43}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {331, 10}}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {43, 6}}},
   {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 1}},
-  {.type = esptemplate::TokenType::Literal, {.literal = {341, 32}}},
-  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
+  {.type = esptemplate::TokenType::Literal, {.literal = {49, 5}}},
 };
 
-inline void render_INDEX_HTML(Print& writer, const char* body, int32_t count)
+inline void render_EDIT_HTML(Print& writer, const char* name, int32_t age)
 {
   const esptemplate::TemplateValue values[] = {
-    esptemplate::TemplateValue::string(body),
-    esptemplate::TemplateValue::integer(count),
+    esptemplate::TemplateValue::string(name),
+    esptemplate::TemplateValue::integer(age),
   };
 
   esptemplate::render(
     writer,
-    INDEX_HTML,
-    INDEX_HTML_TOKENS,
-    6,
+    EDIT_HTML,
+    EDIT_HTML_TOKENS,
+    5,
     values,
     2
   );
 }
+
+#define stream_EDIT_HTML(...) [&](Print &writer) { render_EDIT_HTML(writer, __VA_ARGS__); }
+
+// Template: page.html
+static const char PAGE_HTML[] PROGMEM = R"esptemplate(<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>This is the title</title><style>*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;justify-content:center;align-items:center;width:100vw;height:100dvh;font-family:sans-serif;display:flex}</style><body>)esptemplate";
+
+static const esptemplate::TemplateToken PAGE_HTML_TOKENS[] PROGMEM = {
+  {.type = esptemplate::TokenType::Literal, {.literal = {0, 343}}},
+  {.type = esptemplate::TokenType::Placeholder, {.placeholderIdx = 0}},
+};
+
+inline void render_PAGE_HTML(Print& writer, esptemplate::StreamCallback page)
+{
+  const esptemplate::TemplateValue values[] = {
+    esptemplate::TemplateValue::stream(page),
+  };
+
+  esptemplate::render(
+    writer,
+    PAGE_HTML,
+    PAGE_HTML_TOKENS,
+    2,
+    values,
+    1
+  );
+}
+
+#define stream_PAGE_HTML(...) [&](Print &writer) { render_PAGE_HTML(writer, __VA_ARGS__); }
 
