@@ -7,6 +7,8 @@
 
 #include "config.h"
 
+#include "led.h"
+
 Config cfg;
 
 DNSServer dns;
