@@ -73,9 +73,12 @@ Supported placeholder types:
 | `{{UINT:NAME}}`   | `uint32_t`                    | unsigned integer                                  |
 | `{{FLOAT:NAME}}`  | `float`                       | floating-point number                             |
 | `{{BOOL:NAME}}`   | `bool`                        | `true` or `false`                                 |
+| `{{COLOR:NAME}}`  | `uint32_t`                    | six-digit uppercase `#RRGGBB` color                    |
 | `{{STREAM:NAME}}` | `esptemplate::StreamCallback` | writes callback output to the same `Print` writer |
 
 The same placeholder name may appear multiple times. Its argument is generated once and reused at every occurrence. A name used with two different types causes a build error.
+
+`COLOR` formats the low 24 bits of its `uint32_t` argument as a CSS-style hexadecimal color. For example, `0xFF8800` renders as `#FF8800`; any higher bits are ignored.
 
 ## Render a template
 
@@ -116,6 +119,7 @@ Argument names are normalized to lowercase C++ parameters. For example:
 {{UINT:SIZE}}    ->  uint32_t size
 {{FLOAT:VALUE}}  ->  float value
 {{BOOL:ACTIVE}}  ->  bool active
+{{COLOR:ACCENT}} ->  uint32_t accent
 {{STREAM:BODY}}  ->  esptemplate::StreamCallback body
 ```
 
@@ -223,6 +227,7 @@ esptemplate::TemplateValue::integer(-42);
 esptemplate::TemplateValue::unsignedInteger(42);
 esptemplate::TemplateValue::floating(3.14f);
 esptemplate::TemplateValue::boolean(true);
+esptemplate::TemplateValue::color(0xFF8800);
 ```
 
 ## Build behavior and limitations
