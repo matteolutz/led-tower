@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HTTP_STREAM_H
+#define HTTP_STREAM_H
 
 #include <Arduino.h>
 
@@ -80,3 +81,5 @@ namespace esptemplate
         }
     };
 }
+
+#endif // HTTP_STREAM_H

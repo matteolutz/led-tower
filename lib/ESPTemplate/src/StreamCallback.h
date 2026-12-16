@@ -1,4 +1,5 @@
-#pragma once
+#ifndef STREAM_CALLBACK_H
+#define STREAM_CALLBACK_H
 
 #include <Arduino.h>
 
@@ -33,3 +34,5 @@ namespace esptemplate
     };
 
 }
+
+#endif // STREAM_CALLBACK_H

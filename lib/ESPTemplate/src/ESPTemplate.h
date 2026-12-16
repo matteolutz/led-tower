@@ -1,4 +1,6 @@
-#pragma once
+#ifndef ESP_TEMPLATE_H
+#define ESP_TEMPLATE_H
+
 #include <Arduino.h>
 
 #include "HttpStream.h"
@@ -140,3 +142,5 @@ namespace esptemplate
     /// Writes one TemplateValue to the output writer.
     void renderTokenValue(Print &writer, const TemplateValue &value);
 }
+
+#endif // ESP_TEMPLATE_H

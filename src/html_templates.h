@@ -3,7 +3,9 @@
 
 // Generated from templates in: $PROJECT_SRC_DIR/web
 
-#pragma once
+#ifndef HTML_TEMPLATES_H
+#define HTML_TEMPLATES_H
+
 #include <Arduino.h>
 #include <ESPTemplate.h>
 
@@ -37,3 +39,4 @@ inline void render_INDEX_HTML(Print& writer, uint32_t color, uint32_t speed)
 
 #define stream_INDEX_HTML(...) [&](Print &writer) { render_INDEX_HTML(writer, __VA_ARGS__); }
 
+#endif // HTML_TEMPLATES_H

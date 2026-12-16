@@ -247,7 +247,8 @@ if rel_template_dir:
         )
 
         out_file.write(
-            "#pragma once\n"
+            "#ifndef HTML_TEMPLATES_H\n"
+            "#define HTML_TEMPLATES_H\n\n"
             "#include <Arduino.h>\n"
             "#include <ESPTemplate.h>\n\n"
         )
@@ -297,5 +298,7 @@ if rel_template_dir:
             )
 
             out_file.write("\n")
+
+        out_file.write("#endif // HTML_TEMPLATES_H\n")
 
     print(f"[ESPTemplate] Generated templates: {out_file_path}")
