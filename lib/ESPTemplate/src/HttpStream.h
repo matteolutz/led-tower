@@ -20,7 +20,7 @@ namespace esptemplate
         HttpStream(T &client, int statusCode = 200, const char *contentType = "text/html")
             : m_Client(client), statusCode(statusCode), contentType(contentType)
         {
-            sendHeaders();
+            sendDefaultHeaders();
         }
 
         /// Flushes and closes the client.
@@ -32,12 +32,25 @@ namespace esptemplate
 
         size_t write(uint8_t b) override
         {
+            checkForHeaders();
             return m_Client.write(b);
         }
 
         size_t write(const uint8_t *buffer, size_t size) override
         {
+            checkForHeaders();
             return m_Client.write(buffer, size);
+        }
+
+        void sendHeader(const char *name, const char *value)
+        {
+            if (m_HeadersSent)
+                return;
+
+            m_Client.write(name);
+            m_Client.write(": ");
+            m_Client.write(value);
+            m_Client.write("\r\n");
         }
 
     private:
@@ -46,22 +59,24 @@ namespace esptemplate
         int statusCode;
         const char *contentType;
 
-        void sendHeader(const char *name, const char *value)
+        bool m_HeadersSent = false;
+
+        void checkForHeaders()
         {
-            m_Client.write(name);
-            m_Client.write(": ");
-            m_Client.write(value);
-            m_Client.write("\r\n");
+            if (!m_HeadersSent)
+            {
+                m_Client.write("\r\n");
+                m_HeadersSent = true;
+            }
         }
 
-        void sendHeaders()
+        void sendDefaultHeaders()
         {
             m_Client.write("HTTP/1.1 ");
             m_Client.write(String(statusCode).c_str());
             m_Client.write(" \r\n");
             sendHeader("Content-Type", contentType);
             sendHeader("Connection", "close");
-            m_Client.write("\r\n");
         }
     };
 }
