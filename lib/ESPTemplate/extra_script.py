@@ -238,18 +238,19 @@ def generate_token_table(macro_name, tokens):
 
 config_path = env.GetProjectOption("esptemplate-config", False)
 if config_path:
-    project_src_dir = Path(env.subst("$PROJECT_SRC_DIR"))
+    # project_src_dir = Path(env.subst("$PROJECT_SRC_DIR"))
+    project_include_dir = Path(env.subst("$PROJECT_INCLUDE_DIR"))
     project_root_dir = Path(env.subst("$PROJECT_DIR"))
 
     config = json.load(
         open(project_root_dir / config_path, "r", encoding="utf-8"))
 
     rel_template_dir = required_config_key(config, "templates")
-    template_dir = project_src_dir / str(rel_template_dir)
+    template_dir = project_root_dir / str(rel_template_dir)
 
     env["TEMPLATE_DIR"] = str(template_dir)
 
-    out_file_path = project_src_dir / "html_templates.h"
+    out_file_path = project_include_dir / "html_templates.h"
 
     template_files = sorted(template_dir.glob("*.html"))
 

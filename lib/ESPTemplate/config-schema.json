@@ -10,7 +10,7 @@
     "properties": {
         "templates": {
             "type": "string",
-            "description": "Path to the template directory relative to the $PROJECT_SRC_DIR"
+            "description": "Path to the template directory relative to the project root ($PROJECT_DIR)"
         },
         "preScript": {
             "type": "string",
