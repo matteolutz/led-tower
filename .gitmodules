@@ -1,0 +1,3 @@
+[submodule "lib/ESPTemplate"]
+	path = lib/ESPTemplate
+	url = https://github.com/matteolutz/ESPTemplate
