@@ -1,3 +1,3 @@
 # LED Tower
 
-For documentation on the template-generation library, see [ESPTemplate](lib/ESPTemplate/README.md).
+For documentation on the template-generation library, see [ESPTemplate](https://github.com/matteolutz/ESPTemplate).
