@@ -1,0 +1,4 @@
+{
+    "$schema": "./lib/ESPTemplate/config-schema.json",
+    "templates": "web"
+}

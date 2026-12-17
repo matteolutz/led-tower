@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
-import time
+import json
+import subprocess
 
 Import("env")
 
@@ -13,6 +14,14 @@ except ImportError:
         env.Exit(1)
 
     import minify_html
+
+
+def required_config_key(config, key):
+    if key not in config or not config[key]:
+        raise ValueError(
+            f"[ESPTemplate] Missing required configuration key: '{key}'"
+        )
+    return config[key]
 
 
 # Supported placeholder types and their C++ equivalents
@@ -227,16 +236,27 @@ def generate_token_table(macro_name, tokens):
 # PlatformIO configuration
 # --------------------------------------------------
 
-rel_template_dir = env.GetProjectOption("esptemplate-dir", False)
-if rel_template_dir:
-
+config_path = env.GetProjectOption("esptemplate-config", False)
+if config_path:
     project_src_dir = Path(env.subst("$PROJECT_SRC_DIR"))
+    project_root_dir = Path(env.subst("$PROJECT_DIR"))
 
+    config = json.load(
+        open(project_root_dir / config_path, "r", encoding="utf-8"))
+
+    rel_template_dir = required_config_key(config, "templates")
     template_dir = project_src_dir / str(rel_template_dir)
+
+    env["TEMPLATE_DIR"] = str(template_dir)
 
     out_file_path = project_src_dir / "html_templates.h"
 
     template_files = sorted(template_dir.glob("*.html"))
+
+    if config.get("preScript", None):
+        print("[ESPTemplate] Running preScript")
+        env.SConscript(project_root_dir /
+                       Path(config["preScript"]), exports="env")
 
     with out_file_path.open("w", encoding="utf-8") as out_file:
 
@@ -259,7 +279,14 @@ if rel_template_dir:
 
             print(f"[ESPTemplate] Processing template: {file.name}")
 
-            html_contents = minify_html_file(file)
+            minifier = config.get("htmlMinifier", None)
+            if minifier:
+                html_contents = subprocess.check_output(
+                    minifier.format(file=str(file)),
+                    shell=True, text=True
+                ).strip()
+            else:
+                html_contents = minify_html_file(file)
 
             clean_html, tokens, placeholders = parse_template(
                 html_contents
